@@ -37,6 +37,16 @@ public class CustomerTests
         Assert.Single(customer.Orders);
     }
 
+    [Fact]
+    public void AddOrder_CalledConcurrently_KeepsEveryOrder()
+    {
+        var customer = new Customer(1, "John Doe", CustomerType.Regular);
+
+        Parallel.For(0, 1000, id => customer.AddOrder(TestOrders.Empty(id, customerId: 1)));
+
+        Assert.Equal(1000, customer.Orders.Count);
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("   ")]
