@@ -37,13 +37,16 @@ builder.Services.AddOptions<NodeRedOptions>()
     .Validate(options => options.HasValidTimeout, "NodeRed:TimeoutSeconds must be greater than zero.")
     .ValidateOnStart();
 
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddTransient<CorrelationIdHandler>();
 builder.Services
     .AddHttpClient<IOrderEvaluationClient, NodeRedOrderEvaluationClient>((services, client) =>
     {
         var nodeRed = services.GetRequiredService<IOptions<NodeRedOptions>>().Value;
         client.BaseAddress = new Uri(nodeRed.BaseUrl);
         client.Timeout = TimeSpan.FromSeconds(nodeRed.TimeoutSeconds);
-    });
+    })
+    .AddHttpMessageHandler<CorrelationIdHandler>();
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<ICustomerRepository, InMemoryCustomerRepository>();
@@ -55,6 +58,7 @@ builder.Services.AddScoped<ICustomerService, CustomerService>();
 
 var app = builder.Build();
 
+app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 

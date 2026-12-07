@@ -37,3 +37,4 @@ GET {{baseUrl}}/api/orders
 
 ### Process order (needs the evaluation flow running on port 1880)
 POST {{baseUrl}}/api/orders/1/process
+X-Correlation-Id: demo-order-1
