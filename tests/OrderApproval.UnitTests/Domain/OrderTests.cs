@@ -1,3 +1,4 @@
+using OrderApproval.Api.Common;
 using OrderApproval.Api.Domain;
 
 namespace OrderApproval.UnitTests.Domain;
@@ -118,7 +119,7 @@ public class OrderTests
         var result = order.ApplyDecision(OrderStatus.Approved, "Second decision", ProcessedAt.AddMinutes(5));
 
         Assert.False(result.IsSuccess);
-        Assert.Equal("Order.NotPending", result.Error.Code);
+        Assert.Equal(ErrorType.Conflict, result.Error.Type);
         Assert.Equal(firstDecision, order.Status);
         Assert.Equal("First decision", order.DecisionReason);
         Assert.Equal(ProcessedAt, order.ProcessedAt);
@@ -134,7 +135,7 @@ public class OrderTests
         var result = order.ApplyDecision(decision, "Not a decision", ProcessedAt);
 
         Assert.False(result.IsSuccess);
-        Assert.Equal("Order.InvalidDecision", result.Error.Code);
+        Assert.Equal(ErrorType.Validation, result.Error.Type);
         Assert.Equal(OrderStatus.Pending, order.Status);
         Assert.Null(order.DecisionReason);
         Assert.Null(order.ProcessedAt);
