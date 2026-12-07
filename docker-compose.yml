@@ -1,0 +1,21 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: src/OrderApproval.Api/Dockerfile
+    environment:
+      NodeRed__BaseUrl: http://node-red:1880
+    ports:
+      - "5080:8080"
+    depends_on:
+      - node-red
+
+  node-red:
+    image: nodered/node-red:5.0
+    environment:
+      API_BASE_URL: http://api:8080
+      APPROVAL_THRESHOLD: "5000"
+    ports:
+      - "1880:1880"
+    volumes:
+      - ./node-red/order-evaluation-flow.json:/data/flows.json
