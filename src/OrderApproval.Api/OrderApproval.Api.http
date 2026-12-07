@@ -1,0 +1,36 @@
+@baseUrl = http://localhost:5080
+
+### Health check
+GET {{baseUrl}}/health
+
+### List customers (seeded with one Regular and one Preferred)
+GET {{baseUrl}}/api/customers
+
+### Create order for a new customer
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "customer": { "name": "Ana Souza", "customerType": "Preferred" },
+  "items": [
+    { "productName": "Industrial Sensor", "quantity": 3, "unitPrice": 1200.00 },
+    { "productName": "Cable Kit", "quantity": 4, "unitPrice": 450.00 }
+  ]
+}
+
+### Create order for an existing customer
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "items": [
+    { "productName": "Control Panel", "quantity": 1, "unitPrice": 799.90 }
+  ]
+}
+
+### Get order by id
+GET {{baseUrl}}/api/orders/1
+
+### List orders
+GET {{baseUrl}}/api/orders
