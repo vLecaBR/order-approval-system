@@ -10,4 +10,6 @@ public interface IOrderService
     Task<Result<OrderResponse>> GetByIdAsync(int id, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<OrderResponse>> ListAsync(CancellationToken cancellationToken);
+
+    Task<Result<OrderResponse>> ProcessAsync(int id, CancellationToken cancellationToken);
 }

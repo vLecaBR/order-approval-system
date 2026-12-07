@@ -2,6 +2,8 @@ using OrderApproval.Api.Common;
 using OrderApproval.Api.Contracts;
 using OrderApproval.Api.Domain;
 using OrderApproval.Api.Domain.Pricing;
+using OrderApproval.Api.Infrastructure;
+using OrderApproval.Api.Integration;
 using OrderApproval.Api.Repositories;
 
 namespace OrderApproval.Api.Services;
@@ -10,7 +12,10 @@ public sealed class OrderService(
     IOrderRepository orders,
     ICustomerRepository customers,
     IPricingStrategyFactory pricingStrategies,
-    TimeProvider timeProvider) : IOrderService
+    IOrderEvaluationClient evaluationClient,
+    OrderProcessingLock processingLock,
+    TimeProvider timeProvider,
+    ILogger<OrderService> logger) : IOrderService
 {
     public async Task<Result<OrderResponse>> CreateAsync(CreateOrderRequest request, CancellationToken cancellationToken)
     {
@@ -55,6 +60,52 @@ public sealed class OrderService(
         }
 
         return responses;
+    }
+
+    public async Task<Result<OrderResponse>> ProcessAsync(int id, CancellationToken cancellationToken)
+    {
+        var order = await orders.FindByIdAsync(id, cancellationToken);
+        if (order is null)
+        {
+            return OrderErrors.NotFound(id);
+        }
+
+        using var processing = await processingLock.TryAcquireAsync(id, cancellationToken);
+        if (processing is null)
+        {
+            return OrderErrors.AlreadyProcessing(id);
+        }
+
+        if (order.Status != OrderStatus.Pending)
+        {
+            return OrderErrors.NotPending(id, order.Status);
+        }
+
+        logger.LogInformation("Processing order {OrderId}", id);
+
+        var evaluation = await evaluationClient.EvaluateAsync(id, cancellationToken);
+        if (!evaluation.IsSuccess)
+        {
+            logger.LogWarning(
+                "Order {OrderId} stays {Status}, evaluation failed with {ErrorType}: {ErrorDetail}",
+                id,
+                order.Status,
+                evaluation.Error.Type,
+                evaluation.Error.Detail);
+
+            return evaluation.Error;
+        }
+
+        var (decision, reason) = evaluation.Value;
+        logger.LogInformation("Order {OrderId} evaluated as {Decision}: {Reason}", id, decision, reason);
+
+        var applied = order.ApplyDecision(decision, reason, timeProvider.GetUtcNow().UtcDateTime);
+        if (!applied.IsSuccess)
+        {
+            return applied.Error;
+        }
+
+        return await ToResponseAsync(order, cancellationToken);
     }
 
     private async Task<Result<Customer>> ResolveCustomerAsync(CreateOrderRequest request, CancellationToken cancellationToken)

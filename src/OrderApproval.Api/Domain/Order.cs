@@ -39,7 +39,7 @@ public sealed class Order
         return item;
     }
 
-    public Result ApplyDecision(OrderStatus decision, string reason, DateTime processedAt)
+    public Result ApplyDecision(OrderStatus decision, string? reason, DateTime processedAt)
     {
         if (Status != OrderStatus.Pending)
         {

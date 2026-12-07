@@ -1,9 +1,11 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using OrderApproval.Api.Common;
 using OrderApproval.Api.Contracts;
 using OrderApproval.Api.Domain;
 using OrderApproval.Api.Domain.Pricing;
+using OrderApproval.Api.Infrastructure;
 using OrderApproval.Api.Repositories;
 using OrderApproval.Api.Services;
 
@@ -29,7 +31,10 @@ public class OrderServiceTests
             _orders,
             _customers,
             new PricingStrategyFactory(Options.Create(new PricingOptions())),
-            new FakeTimeProvider(Now));
+            new FakeOrderEvaluationClient(),
+            new OrderProcessingLock(),
+            new FakeTimeProvider(Now),
+            NullLogger<OrderService>.Instance);
     }
 
     [Fact]

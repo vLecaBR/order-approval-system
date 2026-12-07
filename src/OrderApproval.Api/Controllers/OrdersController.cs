@@ -44,4 +44,18 @@ public sealed class OrdersController(IOrderService orders, IValidator<CreateOrde
     [ProducesResponseType<IReadOnlyList<OrderResponse>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
     public async Task<IActionResult> List(CancellationToken cancellationToken) =>
         Ok(await orders.ListAsync(cancellationToken));
+
+    [HttpPost("{id:int}/process")]
+    [ProducesResponseType<OrderResponse>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, MediaTypeNames.Application.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, MediaTypeNames.Application.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status502BadGateway, MediaTypeNames.Application.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable, MediaTypeNames.Application.ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status504GatewayTimeout, MediaTypeNames.Application.ProblemJson)]
+    public async Task<IActionResult> Process(int id, CancellationToken cancellationToken)
+    {
+        var result = await orders.ProcessAsync(id, cancellationToken);
+
+        return result.ToActionResult(this, Ok);
+    }
 }

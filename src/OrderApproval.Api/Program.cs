@@ -1,8 +1,10 @@
 using System.Text.Json.Serialization;
 using FluentValidation;
+using Microsoft.Extensions.Options;
 using OrderApproval.Api.Contracts;
 using OrderApproval.Api.Domain.Pricing;
 using OrderApproval.Api.Infrastructure;
+using OrderApproval.Api.Integration;
 using OrderApproval.Api.Repositories;
 using OrderApproval.Api.Services;
 using OrderApproval.Api.Validation;
@@ -28,9 +30,25 @@ builder.Services.AddOptions<PricingOptions>()
     .ValidateOnStart();
 builder.Services.AddSingleton<IPricingStrategyFactory, PricingStrategyFactory>();
 
+builder.Services.AddOptions<NodeRedOptions>()
+    .BindConfiguration(NodeRedOptions.SectionName)
+    .Validate(options => options.HasValidBaseUrl, "NodeRed:BaseUrl must be an absolute http or https URL.")
+    .Validate(options => options.HasValidEvaluatePath, "NodeRed:EvaluatePath is required.")
+    .Validate(options => options.HasValidTimeout, "NodeRed:TimeoutSeconds must be greater than zero.")
+    .ValidateOnStart();
+
+builder.Services
+    .AddHttpClient<IOrderEvaluationClient, NodeRedOrderEvaluationClient>((services, client) =>
+    {
+        var nodeRed = services.GetRequiredService<IOptions<NodeRedOptions>>().Value;
+        client.BaseAddress = new Uri(nodeRed.BaseUrl);
+        client.Timeout = TimeSpan.FromSeconds(nodeRed.TimeoutSeconds);
+    });
+
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<ICustomerRepository, InMemoryCustomerRepository>();
 builder.Services.AddSingleton<IOrderRepository, InMemoryOrderRepository>();
+builder.Services.AddSingleton<OrderProcessingLock>();
 builder.Services.AddSingleton<IValidator<CreateOrderRequest>, CreateOrderRequestValidator>();
 builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.AddScoped<ICustomerService, CustomerService>();
