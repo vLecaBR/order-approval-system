@@ -1,0 +1,1083 @@
+[
+    {
+        "id": "a5ad38b030deb847",
+        "type": "tab",
+        "label": "Order evaluation",
+        "disabled": false,
+        "info": "Evaluates an order for the Order API.\n\n`POST /evaluate-order` with `{ \"orderId\": 1 }` reads the order from the API and answers with `{ orderId, decision, reason }`.\n\nEnvironment variables: `API_BASE_URL` (default `http://localhost:5080`) and `APPROVAL_THRESHOLD` (default `5000`).",
+        "env": []
+    },
+    {
+        "id": "bdd234de956202f6",
+        "type": "group",
+        "z": "a5ad38b030deb847",
+        "name": "Input",
+        "style": {
+            "label": true
+        },
+        "nodes": [
+            "3f56735262e6b6cd",
+            "60166832e9c1bac6",
+            "6c917203a3f17a52",
+            "0cf99d2ccb0c96da",
+            "36f03c886dd59ff3"
+        ],
+        "x": 44,
+        "y": 59,
+        "w": 1082,
+        "h": 82
+    },
+    {
+        "id": "f60d6f839a543fe7",
+        "type": "group",
+        "z": "a5ad38b030deb847",
+        "name": "Order lookup",
+        "style": {
+            "label": true
+        },
+        "nodes": [
+            "9c7e18787e0fd5c2",
+            "a52c448bd69b4873",
+            "70e15802a1f78120",
+            "5f42647648914cfe",
+            "58761b24929bdabe",
+            "86306dbdbbf503d0",
+            "4f8ff6286dda4186"
+        ],
+        "x": 44,
+        "y": 179,
+        "w": 1082,
+        "h": 149.5
+    },
+    {
+        "id": "dbbb98210a416eae",
+        "type": "group",
+        "z": "a5ad38b030deb847",
+        "name": "Data validation",
+        "style": {
+            "label": true
+        },
+        "nodes": [
+            "e83013b9d9453164",
+            "58ed8e2f92105e66",
+            "a150efb85029ee0d"
+        ],
+        "x": 44,
+        "y": 379,
+        "w": 522,
+        "h": 139.5
+    },
+    {
+        "id": "b49aa75c724f1af9",
+        "type": "group",
+        "z": "a5ad38b030deb847",
+        "name": "Decision",
+        "style": {
+            "label": true
+        },
+        "nodes": [
+            "5653e9ae359e0915",
+            "c09044895ccaf877",
+            "17b5f9860665cf87",
+            "85da38c13d152455",
+            "fd2152426d319164",
+            "7b4cdea9342a1890",
+            "c571a2315bf9ce3b",
+            "2213c0074b7847bb",
+            "a7dad0e1a4513dea"
+        ],
+        "x": 44,
+        "y": 579,
+        "w": 952,
+        "h": 212
+    },
+    {
+        "id": "7fecf3bb1510217e",
+        "type": "group",
+        "z": "a5ad38b030deb847",
+        "name": "Response",
+        "style": {
+            "label": true
+        },
+        "nodes": [
+            "2ca151a2404163c1",
+            "0ed74d6b8de75dd1",
+            "0b1c1668aa70a798",
+            "89d7978d20477b5f"
+        ],
+        "x": 1054,
+        "y": 459,
+        "w": 682,
+        "h": 142
+    },
+    {
+        "id": "e7097a8652454a3c",
+        "type": "group",
+        "z": "a5ad38b030deb847",
+        "name": "Error handling",
+        "style": {
+            "label": true
+        },
+        "nodes": [
+            "554386fe09f2aa0a",
+            "86609404051ec66f",
+            "cc84a69ab6ccdd2f",
+            "268809537b52217d"
+        ],
+        "x": 44,
+        "y": 809,
+        "w": 572,
+        "h": 132
+    },
+    {
+        "id": "3f56735262e6b6cd",
+        "type": "http in",
+        "z": "a5ad38b030deb847",
+        "g": "bdd234de956202f6",
+        "name": "",
+        "url": "/evaluate-order",
+        "method": "post",
+        "upload": false,
+        "skipBodyParsing": false,
+        "swaggerDoc": "",
+        "x": 170,
+        "y": 100,
+        "wires": [
+            [
+                "60166832e9c1bac6"
+            ]
+        ]
+    },
+    {
+        "id": "60166832e9c1bac6",
+        "type": "change",
+        "z": "a5ad38b030deb847",
+        "g": "bdd234de956202f6",
+        "name": "Store orderId",
+        "rules": [
+            {
+                "t": "set",
+                "p": "orderId",
+                "pt": "msg",
+                "to": "payload.orderId",
+                "tot": "msg"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 400,
+        "y": 100,
+        "wires": [
+            [
+                "6c917203a3f17a52"
+            ]
+        ]
+    },
+    {
+        "id": "6c917203a3f17a52",
+        "type": "switch",
+        "z": "a5ad38b030deb847",
+        "g": "bdd234de956202f6",
+        "name": "orderId valid?",
+        "property": "$type(orderId) = \"number\" and orderId > 0 and orderId % 1 = 0",
+        "propertyType": "jsonata",
+        "rules": [
+            {
+                "t": "false"
+            },
+            {
+                "t": "else"
+            }
+        ],
+        "checkall": "false",
+        "repair": false,
+        "outputs": 2,
+        "x": 600,
+        "y": 100,
+        "wires": [
+            [
+                "0cf99d2ccb0c96da"
+            ],
+            [
+                "a52c448bd69b4873"
+            ]
+        ],
+        "outputLabels": [
+            "invalid",
+            "valid"
+        ]
+    },
+    {
+        "id": "0cf99d2ccb0c96da",
+        "type": "change",
+        "z": "a5ad38b030deb847",
+        "g": "bdd234de956202f6",
+        "name": "400 Invalid orderId",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "{\"orderId\":null,\"error\":\"orderId is required and must be a positive integer\"}",
+                "tot": "json"
+            },
+            {
+                "t": "set",
+                "p": "statusCode",
+                "pt": "msg",
+                "to": "400",
+                "tot": "num"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 840,
+        "y": 100,
+        "wires": [
+            [
+                "36f03c886dd59ff3"
+            ]
+        ]
+    },
+    {
+        "id": "36f03c886dd59ff3",
+        "type": "http response",
+        "z": "a5ad38b030deb847",
+        "g": "bdd234de956202f6",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 1050,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "9c7e18787e0fd5c2",
+        "type": "comment",
+        "z": "a5ad38b030deb847",
+        "g": "f60d6f839a543fe7",
+        "name": "API_BASE_URL (default http://localhost:5080)",
+        "info": "",
+        "x": 530,
+        "y": 220,
+        "wires": []
+    },
+    {
+        "id": "a52c448bd69b4873",
+        "type": "change",
+        "z": "a5ad38b030deb847",
+        "g": "f60d6f839a543fe7",
+        "name": "Build order request",
+        "rules": [
+            {
+                "t": "set",
+                "p": "url",
+                "pt": "msg",
+                "to": "($env(\"API_BASE_URL\") ? $env(\"API_BASE_URL\") : \"http://localhost:5080\") & \"/api/orders/\" & orderId",
+                "tot": "jsonata"
+            },
+            {
+                "t": "set",
+                "p": "headers",
+                "pt": "msg",
+                "to": "{}",
+                "tot": "json"
+            },
+            {
+                "t": "set",
+                "p": "headers[\"X-Correlation-Id\"]",
+                "pt": "msg",
+                "to": "req.headers[\"x-correlation-id\"]",
+                "tot": "msg"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 160,
+        "y": 280,
+        "wires": [
+            [
+                "70e15802a1f78120"
+            ]
+        ]
+    },
+    {
+        "id": "70e15802a1f78120",
+        "type": "http request",
+        "z": "a5ad38b030deb847",
+        "g": "f60d6f839a543fe7",
+        "name": "GET order",
+        "method": "GET",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": true,
+        "headers": [],
+        "x": 400,
+        "y": 280,
+        "wires": [
+            [
+                "5f42647648914cfe"
+            ]
+        ]
+    },
+    {
+        "id": "5f42647648914cfe",
+        "type": "switch",
+        "z": "a5ad38b030deb847",
+        "g": "f60d6f839a543fe7",
+        "name": "Status code",
+        "property": "statusCode",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "eq",
+                "v": "404",
+                "vt": "num"
+            },
+            {
+                "t": "neq",
+                "v": "200",
+                "vt": "num"
+            },
+            {
+                "t": "else"
+            }
+        ],
+        "checkall": "false",
+        "repair": false,
+        "outputs": 3,
+        "x": 590,
+        "y": 280,
+        "wires": [
+            [
+                "58761b24929bdabe"
+            ],
+            [
+                "86306dbdbbf503d0"
+            ],
+            [
+                "e83013b9d9453164"
+            ]
+        ],
+        "outputLabels": [
+            "404",
+            "other error",
+            "200"
+        ]
+    },
+    {
+        "id": "58761b24929bdabe",
+        "type": "change",
+        "z": "a5ad38b030deb847",
+        "g": "f60d6f839a543fe7",
+        "name": "404 Order not found",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "{}",
+                "tot": "json"
+            },
+            {
+                "t": "set",
+                "p": "payload.orderId",
+                "pt": "msg",
+                "to": "orderId",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "payload.error",
+                "pt": "msg",
+                "to": "Order not found",
+                "tot": "str"
+            },
+            {
+                "t": "set",
+                "p": "statusCode",
+                "pt": "msg",
+                "to": "404",
+                "tot": "num"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 840,
+        "y": 230,
+        "wires": [
+            [
+                "4f8ff6286dda4186"
+            ]
+        ]
+    },
+    {
+        "id": "86306dbdbbf503d0",
+        "type": "change",
+        "z": "a5ad38b030deb847",
+        "g": "f60d6f839a543fe7",
+        "name": "502 Order API error",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "{}",
+                "tot": "json"
+            },
+            {
+                "t": "set",
+                "p": "payload.orderId",
+                "pt": "msg",
+                "to": "orderId",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "payload.error",
+                "pt": "msg",
+                "to": "Failed to retrieve order from Order API",
+                "tot": "str"
+            },
+            {
+                "t": "set",
+                "p": "statusCode",
+                "pt": "msg",
+                "to": "502",
+                "tot": "num"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 840,
+        "y": 280,
+        "wires": [
+            [
+                "4f8ff6286dda4186"
+            ]
+        ]
+    },
+    {
+        "id": "4f8ff6286dda4186",
+        "type": "http response",
+        "z": "a5ad38b030deb847",
+        "g": "f60d6f839a543fe7",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 1050,
+        "y": 255,
+        "wires": []
+    },
+    {
+        "id": "e83013b9d9453164",
+        "type": "switch",
+        "z": "a5ad38b030deb847",
+        "g": "dbbb98210a416eae",
+        "name": "Order data",
+        "property": "payload",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "jsonata_exp",
+                "v": "$count(payload.items) = 0",
+                "vt": "jsonata"
+            },
+            {
+                "t": "jsonata_exp",
+                "v": "$not($type(payload.totalAmount) = \"number\")",
+                "vt": "jsonata"
+            },
+            {
+                "t": "else"
+            }
+        ],
+        "checkall": "false",
+        "repair": false,
+        "outputs": 3,
+        "x": 140,
+        "y": 470,
+        "wires": [
+            [
+                "58ed8e2f92105e66"
+            ],
+            [
+                "a150efb85029ee0d"
+            ],
+            [
+                "fd2152426d319164"
+            ]
+        ],
+        "outputLabels": [
+            "no items",
+            "total not numeric",
+            "valid"
+        ]
+    },
+    {
+        "id": "58ed8e2f92105e66",
+        "type": "change",
+        "z": "a5ad38b030deb847",
+        "g": "dbbb98210a416eae",
+        "name": "Rejected: no items",
+        "rules": [
+            {
+                "t": "set",
+                "p": "decision",
+                "pt": "msg",
+                "to": "Rejected",
+                "tot": "str"
+            },
+            {
+                "t": "set",
+                "p": "reason",
+                "pt": "msg",
+                "to": "Order has no items",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 440,
+        "y": 420,
+        "wires": [
+            [
+                "2ca151a2404163c1"
+            ]
+        ]
+    },
+    {
+        "id": "a150efb85029ee0d",
+        "type": "change",
+        "z": "a5ad38b030deb847",
+        "g": "dbbb98210a416eae",
+        "name": "Rejected: invalid data",
+        "rules": [
+            {
+                "t": "set",
+                "p": "decision",
+                "pt": "msg",
+                "to": "Rejected",
+                "tot": "str"
+            },
+            {
+                "t": "set",
+                "p": "reason",
+                "pt": "msg",
+                "to": "Invalid order data",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 440,
+        "y": 470,
+        "wires": [
+            [
+                "2ca151a2404163c1"
+            ]
+        ]
+    },
+    {
+        "id": "c09044895ccaf877",
+        "type": "comment",
+        "z": "a5ad38b030deb847",
+        "g": "b49aa75c724f1af9",
+        "name": "APPROVAL_THRESHOLD (default 5000, inclusive)",
+        "info": "",
+        "x": 530,
+        "y": 620,
+        "wires": []
+    },
+    {
+        "id": "5653e9ae359e0915",
+        "type": "comment",
+        "z": "a5ad38b030deb847",
+        "g": "b49aa75c724f1af9",
+        "name": "Manual tests",
+        "info": "Each inject sends a simulated order straight to the rules. Enable the \"Test result\" debug node to see the decision.",
+        "x": 140,
+        "y": 620,
+        "wires": []
+    },
+    {
+        "id": "17b5f9860665cf87",
+        "type": "inject",
+        "z": "a5ad38b030deb847",
+        "g": "b49aa75c724f1af9",
+        "name": "Total 0",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "orderId",
+                "v": "1",
+                "vt": "num"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"totalAmount\":0}",
+        "payloadType": "json",
+        "x": 160,
+        "y": 670,
+        "wires": [
+            [
+                "fd2152426d319164"
+            ]
+        ]
+    },
+    {
+        "id": "85da38c13d152455",
+        "type": "inject",
+        "z": "a5ad38b030deb847",
+        "g": "b49aa75c724f1af9",
+        "name": "Total 5000.01",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "orderId",
+                "v": "2",
+                "vt": "num"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"totalAmount\":5000.01}",
+        "payloadType": "json",
+        "x": 180,
+        "y": 730,
+        "wires": [
+            [
+                "fd2152426d319164"
+            ]
+        ]
+    },
+    {
+        "id": "fd2152426d319164",
+        "type": "change",
+        "z": "a5ad38b030deb847",
+        "g": "b49aa75c724f1af9",
+        "name": "Load approval threshold",
+        "rules": [
+            {
+                "t": "set",
+                "p": "threshold",
+                "pt": "msg",
+                "to": "$env(\"APPROVAL_THRESHOLD\") ? $number($env(\"APPROVAL_THRESHOLD\")) : 5000",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 430,
+        "y": 700,
+        "wires": [
+            [
+                "7b4cdea9342a1890"
+            ]
+        ]
+    },
+    {
+        "id": "7b4cdea9342a1890",
+        "type": "switch",
+        "z": "a5ad38b030deb847",
+        "g": "b49aa75c724f1af9",
+        "name": "Total amount",
+        "property": "payload.totalAmount",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "lte",
+                "v": "0",
+                "vt": "num"
+            },
+            {
+                "t": "gt",
+                "v": "threshold",
+                "vt": "msg"
+            },
+            {
+                "t": "else"
+            }
+        ],
+        "checkall": "false",
+        "repair": false,
+        "outputs": 3,
+        "x": 660,
+        "y": 700,
+        "wires": [
+            [
+                "c571a2315bf9ce3b"
+            ],
+            [
+                "2213c0074b7847bb"
+            ],
+            [
+                "a7dad0e1a4513dea"
+            ]
+        ],
+        "outputLabels": [
+            "<= 0",
+            "> threshold",
+            "within limit"
+        ]
+    },
+    {
+        "id": "c571a2315bf9ce3b",
+        "type": "change",
+        "z": "a5ad38b030deb847",
+        "g": "b49aa75c724f1af9",
+        "name": "Rejected",
+        "rules": [
+            {
+                "t": "set",
+                "p": "decision",
+                "pt": "msg",
+                "to": "Rejected",
+                "tot": "str"
+            },
+            {
+                "t": "set",
+                "p": "reason",
+                "pt": "msg",
+                "to": "Amount must be greater than zero",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 880,
+        "y": 650,
+        "wires": [
+            [
+                "2ca151a2404163c1"
+            ]
+        ]
+    },
+    {
+        "id": "2213c0074b7847bb",
+        "type": "change",
+        "z": "a5ad38b030deb847",
+        "g": "b49aa75c724f1af9",
+        "name": "RequiresApproval",
+        "rules": [
+            {
+                "t": "set",
+                "p": "decision",
+                "pt": "msg",
+                "to": "RequiresApproval",
+                "tot": "str"
+            },
+            {
+                "t": "set",
+                "p": "reason",
+                "pt": "msg",
+                "to": "\"Amount exceeds \" & threshold",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 880,
+        "y": 700,
+        "wires": [
+            [
+                "2ca151a2404163c1"
+            ]
+        ]
+    },
+    {
+        "id": "a7dad0e1a4513dea",
+        "type": "change",
+        "z": "a5ad38b030deb847",
+        "g": "b49aa75c724f1af9",
+        "name": "Approved",
+        "rules": [
+            {
+                "t": "set",
+                "p": "decision",
+                "pt": "msg",
+                "to": "Approved",
+                "tot": "str"
+            },
+            {
+                "t": "set",
+                "p": "reason",
+                "pt": "msg",
+                "to": "Amount within auto-approval limit",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 880,
+        "y": 750,
+        "wires": [
+            [
+                "2ca151a2404163c1"
+            ]
+        ]
+    },
+    {
+        "id": "2ca151a2404163c1",
+        "type": "change",
+        "z": "a5ad38b030deb847",
+        "g": "7fecf3bb1510217e",
+        "name": "Build decision response",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "{}",
+                "tot": "json"
+            },
+            {
+                "t": "set",
+                "p": "payload.orderId",
+                "pt": "msg",
+                "to": "orderId",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "payload.decision",
+                "pt": "msg",
+                "to": "decision",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "payload.reason",
+                "pt": "msg",
+                "to": "reason",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "statusCode",
+                "pt": "msg",
+                "to": "200",
+                "tot": "num"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 1190,
+        "y": 520,
+        "wires": [
+            [
+                "0ed74d6b8de75dd1"
+            ]
+        ]
+    },
+    {
+        "id": "0ed74d6b8de75dd1",
+        "type": "switch",
+        "z": "a5ad38b030deb847",
+        "g": "7fecf3bb1510217e",
+        "name": "HTTP request?",
+        "property": "res",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "nnull"
+            },
+            {
+                "t": "else"
+            }
+        ],
+        "checkall": "false",
+        "repair": false,
+        "outputs": 2,
+        "x": 1420,
+        "y": 520,
+        "wires": [
+            [
+                "0b1c1668aa70a798"
+            ],
+            [
+                "89d7978d20477b5f"
+            ]
+        ],
+        "outputLabels": [
+            "yes",
+            "test message"
+        ]
+    },
+    {
+        "id": "0b1c1668aa70a798",
+        "type": "http response",
+        "z": "a5ad38b030deb847",
+        "g": "7fecf3bb1510217e",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 1610,
+        "y": 500,
+        "wires": []
+    },
+    {
+        "id": "89d7978d20477b5f",
+        "type": "debug",
+        "z": "a5ad38b030deb847",
+        "g": "7fecf3bb1510217e",
+        "name": "Test result",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1620,
+        "y": 560,
+        "wires": []
+    },
+    {
+        "id": "86609404051ec66f",
+        "type": "catch",
+        "z": "a5ad38b030deb847",
+        "g": "e7097a8652454a3c",
+        "name": "Any error",
+        "scope": null,
+        "uncaught": false,
+        "x": 130,
+        "y": 900,
+        "wires": [
+            [
+                "cc84a69ab6ccdd2f"
+            ]
+        ]
+    },
+    {
+        "id": "cc84a69ab6ccdd2f",
+        "type": "change",
+        "z": "a5ad38b030deb847",
+        "g": "e7097a8652454a3c",
+        "name": "502 Order API error",
+        "rules": [
+            {
+                "t": "delete",
+                "p": "headers",
+                "pt": "msg"
+            },
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "{}",
+                "tot": "json"
+            },
+            {
+                "t": "set",
+                "p": "payload.orderId",
+                "pt": "msg",
+                "to": "orderId",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "payload.error",
+                "pt": "msg",
+                "to": "Failed to retrieve order from Order API",
+                "tot": "str"
+            },
+            {
+                "t": "set",
+                "p": "statusCode",
+                "pt": "msg",
+                "to": "502",
+                "tot": "num"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 340,
+        "y": 900,
+        "wires": [
+            [
+                "268809537b52217d"
+            ]
+        ]
+    },
+    {
+        "id": "268809537b52217d",
+        "type": "http response",
+        "z": "a5ad38b030deb847",
+        "g": "e7097a8652454a3c",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 540,
+        "y": 900,
+        "wires": []
+    },
+    {
+        "id": "554386fe09f2aa0a",
+        "type": "comment",
+        "z": "a5ad38b030deb847",
+        "g": "e7097a8652454a3c",
+        "name": "Node errors, such as an unreachable Order API",
+        "info": "",
+        "x": 250,
+        "y": 850,
+        "wires": []
+    }
+]
